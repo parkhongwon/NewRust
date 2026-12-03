@@ -212,10 +212,11 @@ async fn done(State(state): State<AppState>, Form(form): Form<DoneForm>) -> Redi
 fn render_page(todos: &[Todo]) -> String {
     let mut rows = String::new();
     for todo in todos {
-        let (time, class) = match &todo.at {
-            Some(t) => (escape_html(t), if todo.done { "done" } else { "pending" }),
-            None => ("?".to_string(), if todo.done { "done" } else { "pending" }),
+        let time = match &todo.at {
+            Some(t) => escape_html(t),
+            None => "—".to_string(),
         };
+        let class = if todo.done { "done" } else { "pending" };
         let button = if todo.done {
             String::new()
         } else {
@@ -230,12 +231,11 @@ fn render_page(todos: &[Todo]) -> String {
         rows.push_str(&format!(
             r#"<li class="{}">
                     <span class="time">{}</span>
-                    <span class="task">{}{}</span>
+                    <span class="task">{}</span>
                     {}
                 </li>"#,
             class,
             time,
-            todo.id,
             escape_html(&todo.task),
             button
         ));
@@ -258,42 +258,82 @@ fn render_page(todos: &[Todo]) -> String {
         * {{ box-sizing: border-box; margin: 0; padding: 0; }}
         body {{
             font-family: -apple-system, "Malgun Gothic", sans-serif;
-            background: #1a1b2e;
+            background:
+                radial-gradient(1200px 600px at 80% -10%, rgba(120, 90, 255, 0.25), transparent 60%),
+                radial-gradient(900px 500px at -10% 110%, rgba(79, 110, 247, 0.18), transparent 60%),
+                linear-gradient(160deg, #14152b 0%, #1a1b2e 50%, #241a3f 100%);
+            background-attachment: fixed;
             color: #eee;
             display: flex;
             justify-content: center;
             padding: 40px 16px;
+            min-height: 100vh;
         }}
-        .wrap {{ width: 100%; max-width: 560px; }}
-        h1 {{ font-size: 24px; margin-bottom: 20px; }}
+        .wrap {{
+            width: 100%; max-width: 560px;
+            background: rgba(30, 32, 55, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 28px 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(10px);
+            height: fit-content;
+        }}
+        h1 {{
+            font-size: 24px; margin-bottom: 20px;
+            background: linear-gradient(90deg, #fff, #8fa3ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }}
         form.add {{
             display: flex; gap: 8px; margin-bottom: 24px;
         }}
         form.add input[type="text"] {{
-            flex: 1; padding: 10px 12px; border-radius: 8px;
-            border: 1px solid #333; background: #262840; color: #eee;
-            font-size: 15px;
+            flex: 1; padding: 10px 12px; border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.06); color: #eee;
+            font-size: 15px; transition: border-color 0.2s;
+        }}
+        form.add input[type="text"]:focus {{
+            outline: none; border-color: #4f6ef7;
         }}
         form.add input[name="at"] {{ flex: 0 0 100px; text-align: center; }}
         form.add button {{
-            padding: 10px 18px; border: none; border-radius: 8px;
-            background: #4f6ef7; color: white; font-size: 15px; cursor: pointer;
+            padding: 10px 18px; border: none; border-radius: 10px;
+            background: linear-gradient(135deg, #4f6ef7, #7b5cff);
+            color: white; font-size: 15px; cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }}
+        form.add button:hover {{
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(79, 110, 247, 0.4);
         }}
         ul {{ list-style: none; }}
         li {{
             display: flex; align-items: center; gap: 12px;
             padding: 12px 14px; margin-bottom: 8px;
-            background: #262840; border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            transition: background 0.2s;
         }}
+        li:hover {{ background: rgba(255, 255, 255, 0.09); }}
         li.done .task {{ text-decoration: line-through; color: #777; }}
-        .time {{ color: #8fa3ff; font-weight: 600; min-width: 48px; }}
+        .time {{
+            color: #8fa3ff; font-weight: 600; min-width: 48px;
+            font-variant-numeric: tabular-nums;
+        }}
         .task {{ flex: 1; }}
         .inline {{ display: inline; }}
         .btn-done {{
-            padding: 6px 12px; border: none; border-radius: 6px;
-            background: #2f9e63; color: white; cursor: pointer;
+            padding: 6px 12px; border: none; border-radius: 8px;
+            background: linear-gradient(135deg, #2f9e63, #37c47a);
+            color: white; cursor: pointer;
+            transition: transform 0.15s;
         }}
-        .empty {{ color: #777; padding: 20px 0; }}
+        .btn-done:hover {{ transform: translateY(-1px); }}
+        .empty {{ color: #999; padding: 20px 0; text-align: center; }}
     </style>
 </head>
 <body>
