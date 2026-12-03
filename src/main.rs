@@ -36,7 +36,14 @@ fn main() {
             });
         }
         Commands::List => {
-            println!("할 일이 없습니다.");
+            if todos.is_empty() {
+                println!("할 일이 없습니다.");
+            } else {
+                for todo in &todos {
+                    let mark = if todo.done { "x" } else { " " };
+                    println!("[{}] {}. {}", mark, todo.id, todo.task);
+                }
+            }
         }
     }
 }
